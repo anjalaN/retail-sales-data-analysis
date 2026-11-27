@@ -1,5 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+import os
 
 # Define the path to our excel file
 file_path = "data/raw/sample_-_superstore.xls"
@@ -334,3 +335,363 @@ df["Discount"].plot(kind="box")
 plt.title("Boxplot of Discount")
 plt.ylabel("Discount")
 plt.show()
+
+# Load the converted Excel file
+file_path = "data/superstore_excel_cleaning.xlsx"
+
+# Read the Excel file into a DataFrame
+df = pd.read_excel(file_path)
+
+# Display the first 5 rows
+print(df.head())
+# Display all column names
+print(df.columns.tolist())
+# Display the number of rows and columns
+print(df.shape)
+print(df.dtypes)
+# Count missing values in each column
+print(df.isnull().sum())
+# Count duplicate rows
+print(df.duplicated().sum())
+# Display the data types of the date columns
+print(df[['Order Date', 'Ship Date']].dtypes)
+
+# Find orders shipped before the order date
+invalid_dates = df[df['Ship Date'] < df['Order Date']]
+
+# Display the number of invalid dates
+print("Invalid dates:", len(invalid_dates))
+
+# Display basic statistics for numeric columns
+print(df[['Sales', 'Quantity', 'Discount', 'Profit']].describe())
+
+# Display all descriptive statistics without truncation
+print(df[['Sales', 'Quantity', 'Discount', 'Profit']].describe().to_string())
+
+# Filter orders with discounts of 30% or more
+high_discount = df[df['Discount'] >= 0.30]
+
+# Count high-discount orders
+print("High discount records:", len(high_discount))
+
+# Calculate the percentage of high-discount orders
+high_discount_percentage = (len(high_discount) / len(df)) * 100
+
+# Display the percentage
+print("High discount percentage:", round(high_discount_percentage, 2), "%")
+
+# Display the first 10 high-discount orders
+print(high_discount[['Order ID', 'Product Name', 'Sales',
+                     'Discount', 'Profit']].head(10))
+
+# Display the first 10 high-discount orders
+print(
+    high_discount[
+        ['Order ID', 'Product Name', 'Sales', 'Discount', 'Profit']
+    ].head(10).to_string(index=False)
+)
+
+# Create discount groups
+df['Discount Group'] = df['Discount'].apply(
+    lambda x: 'High Discount' if x >= 0.30 else 'Low Discount'
+)
+
+# Calculate average profit for each group
+discount_analysis = df.groupby('Discount Group')['Profit'].mean()
+
+# Display the results
+print(discount_analysis)
+
+# Calculate average profit by category and discount group
+category_discount_analysis = df.groupby(
+    ['Category', 'Discount Group']
+)['Profit'].mean()
+
+# Display the results
+print(category_discount_analysis)
+
+# Calculate average profit by category and discount group
+category_discount_analysis = df.groupby(
+    ['Category', 'Discount Group']
+)['Profit'].mean().reset_index()
+
+# Display the results
+print(category_discount_analysis.to_string(index=False))
+print(df['Postal Code'].dtype)
+print(df['Postal Code'].head(10).to_string(index=False))
+print(df['Postal Code'].dtype)
+
+text_columns = df.select_dtypes(include=['object']).columns
+
+for column in text_columns:
+    print(column, df[column].str.contains(r'^\s|\s$', na=False).sum())
+print(df['Category'].unique())
+print(df['Sub-Category'].unique())
+print(df['Region'].unique())
+print("Segments:")
+print(df['Segment'].unique())
+print("\nModes de livraison :")
+print(df['Ship Mode'].unique())
+print(df.describe())
+print("\nStatistiques descriptives complètes :")
+print(df.describe().T.to_string())
+
+
+# Detect outliers using IQR
+
+columns = ['Sales', 'Quantity', 'Discount', 'Profit']
+
+for col in columns:
+
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+
+    IQR = Q3 - Q1
+
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    outliers = df[
+        (df[col] < lower_bound) |
+        (df[col] > upper_bound)
+    ]
+
+    print(f"\n--- {col} ---")
+    print("Q1:", Q1)
+    print("Q3:", Q3)
+    print("IQR:", IQR)
+    print("Lower limit:", lower_bound)
+    print("Upper limit:", upper_bound)
+    print("Number of outliers:", len(outliers))
+
+
+# Detect outliers using IQR
+
+columns = ['Sales', 'Quantity', 'Discount']
+
+for col in columns:
+
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+
+    IQR = Q3 - Q1
+
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    outliers = df[
+        (df[col] < lower_bound) |
+        (df[col] > upper_bound)
+    ]
+
+    print(f"\n--- {col} ---")
+    print("Q1:", Q1)
+    print("Q3:", Q3)
+    print("IQR:", IQR)
+    print("Lower limit:", lower_bound)
+    print("Upper limit:", upper_bound)
+    print("Number of outliers:", len(outliers))
+
+# Detect outliers using IQR
+
+columns = ['Sales', 'Quantity']
+
+for col in columns:
+
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+
+    IQR = Q3 - Q1
+
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    outliers = df[
+        (df[col] < lower_bound) |
+        (df[col] > upper_bound)
+    ]
+
+    print(f"\n--- {col} ---")
+    print("Q1:", Q1)
+    print("Q3:", Q3)
+    print("IQR:", IQR)
+    print("Lower limit:", lower_bound)
+    print("Upper limit:", upper_bound)
+    print("Number of outliers:", len(outliers))
+
+# Detect outliers using IQR
+
+columns = ['Sales']
+
+for col in columns:
+
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+
+    IQR = Q3 - Q1
+
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    outliers = df[
+        (df[col] < lower_bound) |
+        (df[col] > upper_bound)
+    ]
+
+    print(f"\n--- {col} ---")
+    print("Q1:", Q1)
+    print("Q3:", Q3)
+    print("IQR:", IQR)
+    print("Lower limit:", lower_bound)
+    print("Upper limit:", upper_bound)
+    print("Number of outliers:", len(outliers))
+
+
+
+# Analyze the relationship between Discount and Profit
+
+print("\n--- Discount vs Profit ---")
+
+discount_analysis = df.groupby('Discount')['Profit'].agg(
+    ['count', 'mean', 'sum']
+)
+
+print(discount_analysis)
+
+print("\n--- Final data checks ---")
+
+print("Shape:", df.shape)
+
+print("\nMissing values:")
+print(df.isnull().sum())
+
+print("\nDuplicate rows:")
+print(df.duplicated().sum())
+print("\nDuplicate rows:")
+print(df.duplicated().sum())
+
+
+# Export cleaned dataset
+
+import os
+
+output_path = "data/processed"
+
+os.makedirs(output_path, exist_ok=True)
+
+df.to_csv(
+    os.path.join(output_path, "superstore_clean.csv"),
+    index=False
+)
+
+print("\nCleaned dataset exported successfully!")
+print("File: data/processed/superstore_clean.csv")
+
+# Verify exported dataset
+
+cleaned_df = pd.read_csv(
+    "data/processed/superstore_clean.csv"
+)
+
+print("\n--- Export verification ---")
+print("Shape:", cleaned_df.shape)
+print("Missing values:", cleaned_df.isnull().sum().sum())
+print("Duplicates:", cleaned_df.duplicated().sum())
+
+print("====FINAL DATA AUDIT====")
+# 1 Dataset dimentions
+print("\nDataset shape:")
+print(df.shape)
+# 2 Missing values
+print("\nMissing values:")
+print(df.isnull().sum())
+# Duplicate rows
+print("\nDuplicate rows:")
+print(df.duplicated().sum())
+# Data types
+print("\nData types:")
+print(df.dtypes)
+# Data validation
+print("\nDataset shape:")
+# 5. Date validation
+print("\nDate validation:")
+print("Invalid dates:",
+      (df["Ship Date"] < df["Order Date"]).sum())
+
+# 6. Postal Code
+print("\nPostal Code:")
+print(df["Postal Code"].dtype)
+print("Missing postal codes:",
+      df["Postal Code"].isnull().sum())
+
+# 7. Text whitespace
+print("\nText whitespace:")
+text_columns = df.select_dtypes(
+    include=["object", "str"]
+).columns
+
+for col in text_columns:
+    count = df[col].str.contains(
+        r"^\s|\s$", na=False
+    ).sum()
+    print(f"{col}: {count}")
+
+print("\n===== END OF AUDIT =====")
+
+print("===== DATA TYPES =====")
+print(df.dtypes)
+
+print("\n===== DATE TYPES =====")
+print(df[["Order Date", "Ship Date"]].dtypes)
+
+print("\n===== DATE VALIDATION =====")
+print("Invalid dates:",
+      (df["Ship Date"] < df["Order Date"]).sum())
+
+print("\n===== DUPLICATES =====")
+print("Duplicates:", df.duplicated().sum())
+
+print("Number of rows:", len(df))
+print("Number of columns:", len(df.columns))
+
+print("\nColumn names:")
+print(df.columns.tolist())
+
+print("\nDiscount Group values:")
+print(df["Discount Group"].value_counts())
+
+
+
+# Create processed directory
+os.makedirs("data/processed", exist_ok=True)
+
+# Export cleaned dataset
+output_file = "data/processed/superstore_clean.csv"
+
+df.to_csv(
+    output_file,
+    index=False
+)
+
+print("Export completed successfully!")
+print("File:", output_file)
+
+# Reload exported CSV
+cleaned_df = pd.read_csv(output_file)
+
+# Verify the exported dataset
+print("===== EXPORT VERIFICATION =====")
+
+print("Original shape:", df.shape)
+print("Exported shape:", cleaned_df.shape)
+
+print("Missing values:",
+      cleaned_df.isnull().sum().sum())
+
+print("Duplicate rows:",
+      cleaned_df.duplicated().sum())
+
+print("Columns preserved:",
+      list(df.columns) == list(cleaned_df.columns))
+
+print("===== END VERIFICATION =====")
